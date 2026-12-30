@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<title>Ceklis rawat luka</title>
+<meta name="description" content="Ceklis harian rawat luka diabetes di rumah: perawatan pagi, siang, malam, jadwal ganti balutan, tanda bahaya, dan pengingat kalender.">
+<meta name="theme-color" content="#0b5563">
+<meta name="apple-mobile-web-app-title" content="Ceklis luka">
+<link rel="icon" href="ikon.png"><link rel="apple-touch-icon" href="ikon.png">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#062a31);--ink:light-dark(#0c2f36,#eaf6f5);--soft:light-dark(#4b666b,#a9c6c8);--sea:light-dark(#0b5563,#0e6a7a);--peach:light-dark(#ffe6d8,#123f48);--line:light-dark(#cfdcdd,#2b5a62);--hot:light-dark(#b8391a,#ff9a78);--hotbg:light-dark(#c23f1d,#b43a19);--link:light-dark(#0b5563,#8fe0e6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Poppins,system-ui,sans-serif;overflow-x:clip}
+.band{padding:28px max(5vw,16px)}.in{max-width:760px;margin:auto}
+h1,h2,h3,p{margin:0}h2{font-size:25px;line-height:1.2;margin-bottom:6px}h3{font-size:18px;margin:22px 0 4px}
+.soft{color:var(--soft);font-size:15px}
+button,.btn{font:600 16px/1.25 Poppins,system-ui,sans-serif;min-height:48px;border-radius:12px;border:0;padding:12px 18px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;text-align:center;background:var(--sea);color:#fff}
+.ghost{background:transparent;color:var(--link);border:2px solid currentColor}
+:focus-visible{outline:3px solid #f2a03d;outline-offset:2px}
+input[type=date],input[type=time],input[type=number]{font:16px Poppins,system-ui,sans-serif;min-height:48px;width:100%;border:2px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--bg);color:var(--ink)}
+.row{display:flex;gap:14px;align-items:flex-start;padding:13px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.row input{appearance:none;flex:none;width:30px;height:30px;margin:0;border:2.5px solid var(--link);border-radius:9px;display:grid;place-items:center;cursor:pointer}
+.row input:checked{background:var(--sea);border-color:var(--sea)}
+.row input:checked::after{content:"";width:8px;height:15px;border:solid #fff;border-width:0 3.5px 3.5px 0;transform:rotate(45deg) translate(-1px,-2px)}
+.row small{display:block;color:var(--soft);font-size:14.5px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.top{background:#0b5563;color:#fff}.top .in{display:grid;grid-template-columns:1fr 132px;gap:16px;align-items:center}
+.top h1{font-size:clamp(28px,7vw,40px);line-height:1.08}
+.day{display:flex;align-items:center;gap:8px;margin-top:14px}.day b{font-weight:600}
+.day button{width:48px;padding:0;background:#ffffff26;font-size:22px}
+.ring{width:132px;height:132px;color:#fff}
+.next{background:#ffe6d8;color:#0c2f36;padding-block:16px}.next p{font-weight:500}
+</style>
+<header class="band top"><div class="in"><div><h1>Ceklis rawat luka</h1><div class="day"><button id="prev" aria-label="Hari sebelumnya">‹</button><b id="tgl"></b><button id="nxt" aria-label="Hari berikutnya">›</button></div></div>
+<svg class="ring" viewBox="0 0 132 132" role="img" aria-labelledby="pct"><circle cx="66" cy="66" r="54" fill="none" stroke="#ffffff2e" stroke-width="15"/><circle id="arc" cx="66" cy="66" r="54" fill="none" stroke="#ffb48f" stroke-width="15" stroke-linecap="round" transform="rotate(-90 66 66)" pathLength="100" stroke-dasharray="0 100"/><text id="pct" x="66" y="64" text-anchor="middle" fill="currentColor" font-size="30" font-weight="700">0/0</text><text x="66" y="84" text-anchor="middle" fill="currentColor" font-size="13">selesai</text></svg></div></header>
+<div class="band next"><p class="in" id="info"></p></div>
+
+<main><section class="band"><div class="in"><div id="list"></div></div></section>
+
+<style>.dang{background:var(--peach)}.ans{border-radius:14px;padding:16px 18px;margin-top:18px;font-weight:500;background:var(--bg)}.ans.igd{background:var(--hotbg);color:#fff}.ans.call{background:#ffd27a;color:#2b1c00}</style>
+<section class="band dang" id="bahaya"><div class="in"><h2>Ada tanda bahaya hari ini?</h2><p class="soft">Centang kalau ada. Satu tanda saja sudah cukup untuk bertindak.</p>
+<h3>Segera ke IGD</h3><div id="igd"></div><h3>Hubungi perawat atau dokter hari ini</h3><div id="call"></div><div class="ans" id="ans" role="status"></div></div></section>
+
+<style>.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:16px 0}.f label{font-size:15px;font-weight:500}.f input{margin-top:4px}.b{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}ol{padding-left:22px;margin:14px 0 0}</style>
+<section class="band" id="kalender"><div class="in"><h2>Pasang pengingat di kalender HP</h2><p class="soft">Isi jadwalnya, lalu ketuk tombol. Google Kalender akan terbuka dan Anda tinggal menekan Simpan.</p>
+<div class="f"><label>Jam ceklis pagi<input type="time" id="jp"></label><label>Jam ceklis malam<input type="time" id="jm"></label><label>Terakhir ganti balutan<input type="date" id="last"></label><label>Ganti setiap berapa hari?<input type="number" id="iv" min="1" max="7" inputmode="numeric"></label><label>Jam ganti balutan<input type="time" id="jg"></label></div>
+<p class="soft">Ikuti jarak hari dari perawat Anda. Angka 3 di sini hanya isian awal.</p>
+<div class="b" style="margin-top:14px"><a class="btn" id="k1" target="_blank" rel="noopener">Ceklis pagi</a><a class="btn" id="k2" target="_blank" rel="noopener">Ceklis malam</a><a class="btn" id="k3" target="_blank" rel="noopener">Ganti balutan</a></div>
+<h3>Pakai Kalender Apple di iPhone?</h3><div class="b" style="margin-top:10px"><a class="btn ghost" id="apple" download="pengingat-rawat-luka.ics">Tambah ke Kalender Apple</a></div><ol class="soft"><li>Pengingat berulang otomatis sampai Anda menghapusnya.</li><li>Pastikan notifikasi Google Kalender di HP menyala.</li><li>Kalau jadwal balutan berubah, hapus pengingat lama lalu pasang yang baru.</li></ol></div></section>
+
+<style>.his{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin:16px 0}.his div{border-radius:10px;padding:8px 2px;text-align:center;font-size:13px;border:2px solid var(--line)}.his b{display:block;font-size:16px}.his .full{background:var(--sea);border-color:var(--sea);color:#fff}.his .warn{border-color:var(--hot);color:var(--hot)}.his .warn.full{color:#fff}</style>
+<section class="band" style="padding-top:0"><div class="in"><h2>14 hari terakhir</h2><p class="soft">Kotak penuh berarti semua ceklis selesai. Garis jingga berarti ada tanda bahaya.</p><div class="his" id="his"></div>
+<div class="b"><button id="copy">Salin ringkasan</button><a class="btn ghost" id="wa" target="_blank" rel="noopener">Kirim lewat WhatsApp</a></div>
+<p class="soft" id="say" role="status" style="margin-top:12px">Catatan ini tersimpan di browser HP Anda saja dan bisa hilang kalau riwayat browser dihapus. Kirim ringkasannya ke perawat setiap ganti balutan.</p></div></section></main>
+<footer class="band" style="background:#0b5563;color:#fff"><div class="in" style="font-size:15px">Pendamping ebook Luka Diabetes Tak Kunjung Sembuh? oleh Ns. Octo Zulkarnain, M.Imun. Ceklis ini membantu mengingat dan tidak menggantikan pemeriksaan tenaga kesehatan. Darurat medis: 119, atau langsung ke IGD terdekat.</div></footer>
+<script>{
+const $=i=>document.getElementById(i),K='rawatluka1';
+const G=[['Pagi',[['p1','Cek gula darah','Sesuai jadwal dari dokter, lalu catat.'],['p2','Minum obat atau suntik insulin','Ikuti resep. Jangan menambah atau mengurangi sendiri.'],['p3','Lihat kedua kaki','Telapak, tumit, dan sela jari. Pakai cermin kalau susah.'],['p4','Bersihkan kaki, balutan tetap kering','Air suam sebentar saja. Jangan direndam. Keringkan sela jari.'],['p5','Raba bagian dalam alas kaki','Pastikan tidak ada kerikil atau jahitan yang mengganjal.']]],
+['Siang',[['s1','Periksa balutan','Masih menempel, bagian luar kering, dan tidak rembes.'],['s2','Istirahatkan kaki yang luka','Jangan menapak lama. Pakai alas atau alat dari perawat.']]],
+['Malam',[['m1','Minum obat malam','Kalau memang ada di resep.'],['m2','Periksa tanda bahaya','Lihat daftar di bawah.'],['m3','Jauhkan kaki dari benda panas','Botol air panas dan pemanas bisa melepuhkan kaki yang baal.']]]];
+const D=['Hari ini ganti balutan',[['g1','Cuci tangan dan siapkan alat','Pakai sabun, minimal 20 detik.'],['g2','Lepas balutan lama pelan-pelan','Kalau lengket, basahi dulu.'],['g3','Bersihkan luka, keringkan kulit sekitarnya','Pakai cairan sesuai pesan perawat.'],['g4','Pasang balutan baru dan tulis tanggalnya',''],['g5','Foto luka','Dari jarak dan arah yang sama setiap kali.']]];
+const I=[['a1','Demam atau menggigil'],['a2','Bingung, bicara kacau, atau sangat mengantuk'],['a3','Sesak napas atau hampir tidak kencing'],['a4','Kulit kaki menghitam, kebiruan, atau mendadak pucat dan dingin'],['a5','Kemerahan menjalar naik dari luka'],['a6','Darah tidak berhenti setelah ditekan 10 menit']];
+const C=[['c1','Sekitar luka bengkak, hangat, merah, atau mengeras'],['c2','Keluar nanah atau bau tidak sedap'],['c3','Nyeri baru, atau nyeri bertambah'],['c4','Balutan cepat penuh atau cairan bertambah'],['c5','Gula darah lebih tinggi dari biasanya'],['c6','Ada lepuh, lecet, atau luka baru']];
+const pad=n=>String(n).padStart(2,'0'),key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),add=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n),par=s=>{const a=s.split('-');return new Date(+a[0],a[1]-1,+a[2])};
+const now=()=>add(new Date(),0);
+let S={d:{},jp:'07:00',jm:'20:00',jg:'09:00',iv:3,last:''};
+try{S={...S,...JSON.parse(localStorage.getItem(K)||'{}')}}catch(e){}
+let cur=now();
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){$('say').textContent='Browser ini tidak mengizinkan penyimpanan. Pakai lembar ceklis cetak di ebook.'}};
+const day=k=>S.d[k]||{},iv=()=>Math.min(7,Math.max(1,parseInt(S.iv)||3));
+const gap=d=>S.last?Math.round((d-par(S.last))/864e5):null;
+const due=d=>{const o=day(key(d));if(D[1].some(x=>o[x[0]]))return true;const g=gap(d);return g!==null&&g>=iv()};
+const ids=d=>[...G.flatMap(g=>g[1]),...(due(d)?D[1]:[])].map(x=>x[0]);
+const fmt=(d,o)=>d.toLocaleDateString('id-ID',o||{weekday:'long',day:'numeric',month:'long'});
+const row=(x,o)=>`<label class="row"><input type="checkbox" id="${x[0]}" ${o[x[0]]?'checked':''}><span>${x[1]}${x[2]?`<small>${x[2]}</small>`:''}</span></label>`;
+const cnt=d=>{const o=day(key(d)),l=ids(d);return[l.filter(i=>o[i]).length,l.length]};
+const nextD=()=>{if(!S.last)return null;let n=add(par(S.last),iv());return n<now()?now():n};
+function link(t,det,date,time,rule){const [h,m]=(time||'07:00').split(':').map(Number),a=new Date(date.getFullYear(),date.getMonth(),date.getDate(),h,m),b=new Date(+a+15*6e4),f=x=>key(x).replace(/-/g,'')+'T'+pad(x.getHours())+pad(x.getMinutes())+'00';
+ return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(t)+'&dates='+f(a)+'/'+f(b)+'&details='+encodeURIComponent(det)+'&recur='+encodeURIComponent('RRULE:'+rule)}
+function ics(id,t,d,time,rule){const p=key(d).replace(/-/g,'')+'T'+(time||'07:00').replace(':','')+'00';return['BEGIN:VEVENT','UID:'+id+'-'+p+'@ceklis-luka','DTSTAMP:'+new Date().toISOString().replace(/[-:]|\.\d+/g,''),'DTSTART:'+p,'DURATION:PT15M','RRULE:'+rule,'SUMMARY:'+t,'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+t,'TRIGGER:PT0M','END:VALARM','END:VEVENT']}
+function sum(){let t='Ringkasan rawat luka\n';for(let i=6;i>=0;i--){const d=add(now(),-i),o=day(key(d)),[a,b]=cnt(d);if(!Object.values(o).some(Boolean))continue;const w=[...I,...C].filter(x=>o[x[0]]).map(x=>x[1]);t+=fmt(d,{day:'numeric',month:'short'})+': '+a+' dari '+b+' selesai'+(w.length?'. Tanda: '+w.join('; '):'')+'\n'}if(S.last)t+='Terakhir ganti balutan: '+fmt(par(S.last));return t}
+function meta(){const o=day(key(cur)),[a,b]=cnt(cur);$('pct').textContent=a+'/'+b;$('arc').setAttribute('stroke-dasharray',(b?a/b*100:0)+' 100');$('arc').style.opacity=a?1:0;
+ const n=nextD(),g=S.last?Math.round((n-now())/864e5):0;
+ $('info').textContent=!S.last?'Isi tanggal terakhir ganti balutan di bagian kalender supaya jadwal berikutnya muncul di sini.':g===0?'Balutan dijadwalkan diganti hari ini.':'Ganti balutan berikutnya '+fmt(n)+', '+g+' hari lagi.';
+ const i=I.some(x=>o[x[0]]),c=C.some(x=>o[x[0]]),A=$('ans');A.className='ans'+(i?' igd':c?' call':'');
+ A.textContent=i?'Berangkat ke IGD sekarang, atau telepon 119. Jangan menunggu jadwal ganti balutan. Bawa daftar obat dan foto luka.':c?'Hubungi perawat atau dokter hari ini juga. Kalau tidak bisa dihubungi atau keluhannya bertambah, pergi ke IGD.':'Belum ada tanda yang dicentang. Ragu dengan kondisi luka? Tetap tanyakan ke perawat.';
+ $('his').innerHTML=Array.from({length:14},(_,j)=>{const d=add(now(),j-13),q=day(key(d)),[x,y]=cnt(d),w=[...I,...C].some(z=>q[z[0]]);return`<div class="${x===y?'full':''} ${w?'warn':''}"><b>${d.getDate()}</b>${x}/${y}</div>`}).join('');
+ const det='Buka ceklis rawat luka. Kalau ada tanda bahaya, ikuti panduan di ebook.';
+ $("k1").href=link('Ceklis luka pagi',det,now(),S.jp,'FREQ=DAILY');$("k2").href=link('Ceklis luka malam',det,now(),S.jm,'FREQ=DAILY');$("k3").href=link('Ganti balutan luka',det,n||now(),S.jg,'FREQ=DAILY;INTERVAL='+iv());
+ const e1=ics('pagi','Ceklis luka pagi',now(),S.jp,'FREQ=DAILY'),e2=ics('malam','Ceklis luka malam',now(),S.jm,'FREQ=DAILY'),e3=ics('balutan','Ganti balutan luka',n||now(),S.jg,'FREQ=DAILY;INTERVAL='+iv());
+ $('apple').href='data:text/calendar;charset=utf-8,'+encodeURIComponent(['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Ceklis luka//ID',...e1,...e2,...e3,'END:VCALENDAR',''].join('\r\n'));
+ $('wa').href='https://wa.me/?text='+encodeURIComponent(sum())}
+function draw(){const o=day(key(cur));$('tgl').textContent=key(cur)===key(now())?'Hari ini, '+fmt(cur,{day:'numeric',month:'long'}):fmt(cur);$('nxt').style.visibility=cur<now()?'visible':'hidden';
+ $('list').innerHTML=[...(due(cur)?[D]:[]),...G].map(g=>`<h3>${g[0]}</h3>`+g[1].map(x=>row(x,o)).join('')).join('');$('igd').innerHTML=I.map(x=>row(x,o)).join('');$('call').innerHTML=C.map(x=>row(x,o)).join('');meta()}
+document.addEventListener('change',e=>{const t=e.target;if(t.type==='checkbox'){const k=key(cur);(S.d[k]??={})[t.id]=t.checked;if(t.id==='g4'&&t.checked&&(!S.last||k>S.last)){S.last=k;$('last').value=k}save();meta()}else if(t.id in S){S[t.id]=t.id==='iv'?iv2(t):t.value;save();draw()}});
+function iv2(t){const v=Math.min(7,Math.max(1,parseInt(t.value)||3));t.value=v;return v}
+$('prev').onclick=()=>{cur=add(cur,-1);draw()};$('nxt').onclick=()=>{if(cur<now())cur=add(cur,1);draw()};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(sum());$('say').textContent='Ringkasan tersalin. Tempel di chat perawat Anda.'}catch(e){$('say').textContent=sum()}};
+for(const i of['jp','jm','jg','iv','last'])$(i).value=S[i];$('last').max=key(now());
+let seen=key(now());document.addEventListener('visibilitychange',()=>{if(!document.hidden&&seen!==key(now())){seen=key(now());cur=now();$('last').max=seen;draw()}});
+draw()}</script></body></html>
